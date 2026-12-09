@@ -141,3 +141,9 @@ Node 与 Playwright 依赖及浏览器选择沿用阶段二。macOS 可设 `STUD
 ## 第四阶段集成与合并前验证
 
 第四阶段基于已合并 PR #6 后的 main 328a3b3，保留本文件中全部 v3 升级和后台超时说明。执行 `python scripts/verify_phase4.py` 可复跑后端、七套浏览器、升级与真实进程恢复及 HTTP 实测，结果另存 evidence/phase4-integration。见 [阶段记录](docs/PHASE4.md)、[合并前审查](docs/PHASE4-MERGE-REVIEW.md) 和 [交付说明](docs/DELIVERY.md)。任务为 Issue #7，合并请求为 PR #8。历史 phase4 证据和 Word 博客是初次候选快照，不代表本次 main 集成结果。
+
+## 百会话专项实测
+
+在独立测试环境安装 `pip install -r requirements-capacity.txt`，然后从 alpha 运行 `python scripts/verify_capacity.py --output <全新目录>`。脚本自行启动仅监听 127.0.0.1 的 Waitress 实例，构建独立临时库和 100 个测试账号，完成查座、本人列表、分座预约、取消和同座竞争；不会对日常数据库或已运行的演示服务施压。P95 超过 2 秒、非预期响应或重复预约均失败。登录不计时，本机短时结果不能代替托管环境持续测试。输出目录不得已存在。
+
+[本轮性能证据](../docs/beta/evidence/final/capacity-6991462-01/README.md) 和 [同学验收表](../docs/beta/final/TEAM-ACCEPTANCE.md) 分别记录技术实测与后续真人验收。2026-12-09 用户明确暂不部署。
