@@ -16,7 +16,7 @@ test('GitHub export is self-contained, matches source hashes, excludes unrelated
   const manifest=JSON.parse(fs.readFileSync(path.join(output,'SUBMISSION_MANIFEST.json'),'utf8'));
   for(const file of manifest.files){assert.equal(createHash('sha256').update(fs.readFileSync(path.join(output,file.path))).digest('hex'),file.sha256,file.path);assert(fs.readFileSync(path.join(root,file.path)).equals(fs.readFileSync(path.join(output,file.path))));}
   for(const name of [
-    'alpha/README.md', 'alpha/studyseat/api.py', 'alpha/studyseat/schema.sql',
+    'alpha/README.md', 'alpha/requirements-capacity.txt', 'alpha/scripts/verify_capacity.py', 'alpha/studyseat/api.py', 'alpha/studyseat/schema.sql',
     'alpha/studyseat/static/brand-mark.svg', 'alpha/docs/API-v1.md', 'alpha/tests/test_foundation.py',
     'alpha/docs/StudySeat-Alpha-Phase4-Blog.docx', 'alpha/evidence/beta-day2/managed-browser/guide-final.jpg',
     'alpha/docs/beta-checkpoint3/StudySeat_Beta_Sprint_Blog_3.docx',

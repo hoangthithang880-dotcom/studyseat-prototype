@@ -11,7 +11,7 @@ DIRECTORIES = ['deploy', 'prototype']
 SCRIPTS = ['preview.py', 'build-prototype.py', 'version-assets.cjs', 'prepare-github.py']
 DOCUMENTS = ['墨刀原型搭建与维护说明.md', '原型设计说明.md', '演示与提交说明.md', 'GitHub资料说明.md', '墨刀同步记录.md', 'prototype-release.json', 'prototype-browser-results.json', 'prototype-unit-results.txt']
 SCREENSHOTS = ['local-final-login.png', 'local-room.png', 'local-booking.png', 'local-admin-rules.png', 'local-admin-closure.png', 'local-admin-logs.png', 'local-attendance.png', 'local-profile.png', 'modao-entry.png', 'modao-room.png']
-ALPHA_ROOT_FILES = ['README.md', '.env.example', 'requirements.txt', 'requirements-dev.txt', 'pyproject.toml', 'start.ps1']
+ALPHA_ROOT_FILES = ['README.md', '.env.example', 'requirements.txt', 'requirements-dev.txt', 'requirements-capacity.txt', 'pyproject.toml', 'start.ps1']
 ALPHA_DOCUMENT_FILES = [
     'docs/StudySeat-Alpha-Phase4-Blog.docx',
     'docs/beta-checkpoint3/StudySeat_Beta_Sprint_Blog_3.docx',
