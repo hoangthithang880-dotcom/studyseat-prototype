@@ -37,6 +37,23 @@ def source_revision():
     return None, None
 
 
+def database_snapshot(path):
+    """Read persisted evidence without starting the application or timeout worker."""
+    with closing(sqlite3.connect(path)) as db:
+        db.row_factory = sqlite3.Row
+        return {
+            "schema_version": db.execute("PRAGMA user_version").fetchone()[0],
+            "schema_versions": [
+                dict(row) for row in db.execute("SELECT * FROM schema_versions ORDER BY version")
+            ],
+            "reservation": dict(
+                db.execute("SELECT * FROM reservations WHERE id='recovery-fixture'").fetchone()
+            ),
+            "audits": [dict(row) for row in db.execute("SELECT * FROM audit_events ORDER BY id")],
+            "integrity_check": db.execute("PRAGMA integrity_check").fetchone()[0],
+        }
+
+
 def rehearse(output):
     output = Path(output).resolve()
     revision, dirty = source_revision()
@@ -87,6 +104,7 @@ def rehearse(output):
             (created_at,),
         )
     digest = hashlib.sha256(original.read_bytes()).hexdigest()
+    baseline = database_snapshot(original)
     backup(original, saved)
     backup(saved, restored)
     env = dict(
@@ -97,6 +115,7 @@ def rehearse(output):
         PYTHONIOENCODING="utf-8",
     )
     runs = []
+    snapshots = {}
     for name, args in [
         ("upgrade", ["init-db"]),
         ("upgrade-replay", ["init-db"]),
@@ -113,7 +132,76 @@ def rehearse(output):
         )
         (output / f"{name}.log").write_text(result.stdout + result.stderr, encoding="utf-8")
         result.check_returncode()
-        runs.append({"step": name, "exit_code": result.returncode})
+        snapshot = database_snapshot(restored)
+        (output / f"{name}.json").write_text(json.dumps(snapshot, indent=2), encoding="utf-8")
+        snapshots[name] = snapshot
+        versions = [row["version"] for row in snapshot["schema_versions"]]
+        if (
+            snapshot["schema_version"] != SCHEMA_VERSION
+            or versions != list(range(1, SCHEMA_VERSION + 1))
+            or snapshot["integrity_check"] != "ok"
+        ):
+            raise RuntimeError(f"{name}: schema or integrity validation failed")
+        reservation = snapshot["reservation"]
+        historical_fields = {
+            "student_id": "student01",
+            "seat_id": "activity-24:A01",
+            "start_at": start,
+            "end_at": end,
+            "created_at": created_at,
+        }
+        if any(reservation[key] != value for key, value in historical_fields.items()):
+            raise RuntimeError(f"{name}: reservation history changed")
+        audits = snapshot["audits"]
+        if not audits or {
+            key: audits[0][key] for key in ("actor_id", "target_id", "occurred_at", "action")
+        } != {
+            "actor_id": "student01",
+            "target_id": "recovery-fixture",
+            "occurred_at": created_at,
+            "action": "RESERVATION_CREATED",
+        }:
+            raise RuntimeError(f"{name}: creation audit changed")
+        if name == "upgrade":
+            if (
+                any(reservation[key] != value for key, value in baseline["reservation"].items())
+                or len(audits) != 1
+                or any(audits[0][key] != value for key, value in baseline["audits"][0].items())
+                or snapshot["schema_versions"][0] != baseline["schema_versions"][0]
+            ):
+                raise RuntimeError(f"{name}: migration changed lifecycle or audits")
+        elif name == "upgrade-replay":
+            if snapshot != snapshots["upgrade"]:
+                raise RuntimeError(f"{name}: migration replay changed persisted evidence")
+        elif name == "worker-first":
+            previous = snapshots["upgrade-replay"]
+            deadline = text(
+                now
+                - timedelta(minutes=20)
+                + timedelta(minutes=DEFAULT_RULES["check_in_late_minutes"])
+            )
+            if (
+                reservation["status"] != "EXPIRED"
+                or reservation["ended_at"] != deadline
+                or reservation["state_version"] != previous["reservation"]["state_version"] + 1
+                or any(
+                    reservation[key] != value
+                    for key, value in previous["reservation"].items()
+                    if key not in {"status", "ended_at", "state_version"}
+                )
+                or snapshot["schema_versions"] != previous["schema_versions"]
+                or len(audits) != 2
+                or audits[0] != snapshots["upgrade"]["audits"][0]
+                or audits[1]["action"] != "CHECKIN_EXPIRED"
+                or audits[1]["reservation_id"] != "recovery-fixture"
+                or audits[1]["target_id"] != "recovery-fixture"
+                or json.loads(audits[1]["details_json"])
+                != {"effective_at": deadline, "source": "timeout", "result": "success"}
+            ):
+                raise RuntimeError(f"{name}: first worker did not persist exactly one expiry")
+        elif snapshot != snapshots["worker-first"]:
+            raise RuntimeError(f"{name}: worker replay changed persisted evidence")
+        runs.append({"step": name, "exit_code": result.returncode, "validation": "passed"})
     with closing(sqlite3.connect(restored)) as db:
         version = db.execute("PRAGMA user_version").fetchone()[0]
         versions = [
@@ -167,6 +255,7 @@ def rehearse(output):
         "integrity_check": integrity,
         "source_unchanged": True,
         "runs": runs,
+        "snapshots": snapshots,
         "http_service_started": False,
         "non_author_acceptance": "pending",
     }

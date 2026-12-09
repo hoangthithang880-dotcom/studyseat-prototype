@@ -6,11 +6,11 @@ This checkpoint rehearses recovery using synthetic data in a new directory. It d
 python scripts/verify_beta_recovery.py --output ../recovery-evidence/new-run
 ```
 
-The output directory must not exist. The script constructs a schema v1 fixture, saves a consistent SQLite backup, restores it to a separate database, runs the current migration twice, and starts two sequential independent timeout CLI processes. No HTTP server runs during these worker checks. It verifies schema v5, the original reservation and creation audit, exactly one expiry audit after replay, database integrity, and an unchanged source database digest.
+The output directory must not exist. The script constructs a schema v1 fixture, saves a consistent SQLite backup, restores it to a separate database, runs the current migration twice, and starts two sequential independent timeout CLI processes. No HTTP server runs during these worker checks. Each step immediately saves and checks a persisted database snapshot: the first migration must reach schema v5 and preserve the pending reservation and original audit; migration replay must leave the snapshot unchanged; the first worker must persist exactly one expiry with the expected effective time and state-version increment; worker replay must leave that snapshot unchanged. A successful exit without performing the first migration or timeout transition fails immediately, before a later replay could hide it.
 
 The source and restored databases contain public demo accounts and synthetic data. Keep them local. Publish recovery.json and the command logs, not database files or session keys.
 
-The current report records the checked-out revision, working-tree status, source SHA-256 values and the fixture database digest before backup and after replay. Git fields are empty when the source is exported outside its Git checkout. Any nonzero migration or worker exit fails the rehearsal and leaves its command log in the output directory.
+The current report records the checked-out revision, working-tree status, source SHA-256 values, all four step snapshots and the fixture database digest before backup and after replay. Git fields are empty when the source is exported outside its Git checkout. Any nonzero migration or worker exit, changed history or failed step check fails the rehearsal. Its logs and any snapshots already captured remain in the output directory; recovery.json is written only after every check passes. Failed evidence directories must not be reused.
 
 From `alpha/`, use the application's Python environment to create a backup while both HTTP and worker are stopped. To prepare a separate restore, use the same command with the backup as input and a new path as output:
 
