@@ -4,7 +4,7 @@
 
 第四篇中文冲刺博客记载，团队于 12 月 7 日用 `5d10b82` 在 Windows Chrome 进行模拟走查。桌面与 375 px、390 px 移动视口各检查查座、预约、取消和冲突，共报告 12 项通过。请求由 Flask 测试客户端处理。博客图 3–图 10 收录八张代表截图。Windows Edge 当时启动失败。公开跟踪入口为 [Issue #16](https://github.com/hoangthithang880-dotcom/studyseat-prototype/issues/16)。
 
-博客所述原走查脚本、完整 21 张运行截图、完整日志和原始试用表当前未在可读项目目录及 Git 历史中定位。待归档者补原始文件或团队可读链接。阶段二的浏览器证据保留原执行日期，见 [阶段二记录](../../../alpha/docs/BETA-DAY2-VALIDATION.md)。本轮浏览器及 HTTP 复验因无法绑定本地端口待补。
+博客所述原走查脚本、完整 21 张运行截图、完整日志和原始试用表当前未在可读项目目录及 Git 历史中定位。待归档者补原始文件或团队可读链接。阶段二的浏览器证据保留原执行日期，见 [阶段二记录](../../../alpha/docs/BETA-DAY2-VALIDATION.md)。本机续做已完成真实 HTTP 重启及独立 worker 复验，见 [最新验收记录](ACCEPTANCE.md)。Safari 驱动退出 1，未创建会话；用户选择暂缓系统授权，按 [Safari 清单](SAFARI.md) 后续补验。
 
 ## 同一候选版本上的操作
 

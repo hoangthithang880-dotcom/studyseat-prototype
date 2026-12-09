@@ -1,27 +1,35 @@
 # StudySeat Beta 最后阶段验收记录
 
-状态为补充 PR 提交前的技术复核。受测代码 SHA 为 `e9d475cc4c7bc95560de46e34046466981bb1c4e`。合并后的候选 SHA 待登记。2026 年 12 月 9 日在 macOS 27.2.1 arm64、Python 3.13.15、Flask 3.1.3、SQLite 3.50.4 环境执行。技术复核由 Codex 执行，独立验收复核人待填写。
+本轮受测技术提交为 `dbbc77b54ccbd8df1598da4b39866a08490aef4f`，基于远程 main `19606f77116f2ae4dd0a54aa900dead38413a143`。2026 年 12 月 9 日在本机执行。技术验证由 Codex 完成，正式非作者验收尚未签署；补充 PR 不自动合并、不自动发布。
 
-| 检查 | 实际结果 | 证据 |
+## 最新技术验证
+
+| 检查 | 本轮实际结果 | 证据 |
 | --- | --- | --- |
-| 后端全量 pytest | 213 项，211 通过，2 失败，0 跳过。两项既有 HTTP 负载用例均因本地端口绑定被拒，基线同样失败 | [全量日志](../evidence/final/e9d475c-01/pytest.txt) |
-| Ruff、格式、JS 语法 | 通过 | [验证报告](../evidence/final/e9d475c-01/phase4-verification.json) |
-| Node | 74 通过，0 失败，0 跳过，含 71 个既有测试与 3 个新 live 页面回归 | [Node 日志](../evidence/final/e9d475c-01/prototype-tests.txt) |
-| 新建环境、初始化和双角色 | 由缓存依赖新装独立环境，CLI 初始化 schema v5。Flask 测试客户端健康检查、A/B 学生及管理员登录通过 | [启动日志](../evidence/final/e9d475c-01/clean-init.log) · [核验记录](../evidence/final/e9d475c-01/clean-test-client.json) |
-| 共享预约、权限、审计 | 测试客户端完成 A、B 同座冲突、越权拒绝、A 取消与重放、B 重订、管理员按原 ID 核对审计 | [核验记录](../evidence/final/e9d475c-01/clean-test-client.json) |
-| 签到、关闭、重试及状态版本 | 后端规则边界、事务回滚、锁忙、同键重试和关闭阻断用例通过。页面模拟回执及操作文案用例通过 | [源码补审查](../../../alpha/docs/BETA-FINAL-REVIEW.md) |
-| 恢复与 worker | v1→v5，重复迁移通过。两个独立 worker 分别过期 1 条和 0 条。原预约、创建审计、源摘要和完整性通过 | [恢复报告](../evidence/final/e9d475c-01/recovery.json) |
-| 实际 HTTP 重启、浏览器、负载 | 本轮未能启动监听，待在可启动 Flask 的环境重跑。历史第四阶段仅有模拟走查记录 | [浏览器与进程结果](../evidence/final/e9d475c-01/phase4-verification.json) · [第四阶段索引](PILOT.md) |
+| 后端全量 pytest | 217 通过，0 失败、0 跳过（97.84 秒） | [日志](../evidence/final/dbbc77b-01/pytest.txt) |
+| Node | 74 通过，0 失败、0 跳过，包含 live 页面、课程导出与源码哈希检查 | [日志](../evidence/final/dbbc77b-01/node.txt) |
+| Ruff、格式和 JS 语法 | 全部通过 | [运行汇总](../evidence/final/dbbc77b-01/verification.json) |
+| 真实 HTTP 重启 | 两个独立服务进程完成登录、预约、重启、原会话与预约保留、同键重试、取消、B 重订和管理员共享审计 | [报告](../evidence/final/dbbc77b-01/http/process-smoke.json) |
+| 迁移、暂离和独立 worker | 独立进程检查迁移、HTTP 重启、会话与暂离期限保留、超时及锁竞争后恢复通过 | [报告](../evidence/final/dbbc77b-01/http/phase3-process-smoke.json) |
+| 恢复逐步验证 | v1→v5；首次迁移保留原始字段和审计，重复迁移快照不变；首次 worker 过期 1 条，重启后 0 条且记录与审计不变；源库摘要一致 | [报告](../evidence/final/dbbc77b-01/recovery/recovery.json) |
+| Python 优化运行 | `python -O` 独立恢复演练通过，检查不依赖可被优化移除的 assert | [报告](../evidence/final/dbbc77b-01/recovery-optimized/recovery.json) |
+| Safari | 未创建真实浏览器会话。驱动启动退出 1，启用命令提示密码；用户选择暂缓授权。未计入通过 | [续验清单](SAFARI.md) |
+
+新增 4 个反例与原 5 项恢复测试通过：首次迁移或 worker 以 0 空跑必须立即失败；重复迁移或 worker 在不增加审计条数时篡改原审计，仍必须失败。每阶段保存实际快照，不能靠第二次执行补救第一次失败后再报告通过。
+
+前一环境的 211 通过、2 项端口绑定失败和浏览器受限结果保留在 [旧报告](../evidence/final/e9d475c-01/README.md)。本轮真实 HTTP 可以运行，两份报告各自对应实际环境，未覆盖旧失败。前轮测试客户端的 A/B 冲突、越权和管理员审计记录见 [历史证据](../evidence/final/e9d475c-01/clean-test-client.json)。
 
 ## 合并与正式验收
 
-| 待办 | 记录 |
+| 待办 | 当前记录与完成条件 |
 | --- | --- |
-| 第五阶段 Issue、补充 PR、团队合并 | 待重新查询 GitHub、登记任务并创建面向 `main` 的补充 PR。候选补录合并 SHA、实际运行时间及证据链接 |
-| BETA-R01 和 BETA-R02 | 实现规则已做技术核验。团队确认人、确认日期及正式 SRS 修订待补。[候选规则](../../../alpha/docs/SRS-BETA-DECISIONS.md) |
-| Windows Edge 和手机 | 两项均待设备实际操作。记录系统、设备、浏览器及版本、候选 SHA、访问方式和结果。[试用说明](PILOT.md) |
-| 真人试用 | 待收集匿名逐任务记录。推荐 3–5 名参与者。[试用记录表](PILOT.csv) |
-| 非作者验收 | 待未参与本轮编码的同学在干净环境核对同一候选。记录姓名或团队身份、日期、SHA、环境、步骤、预期、实际、证据与结论 |
-| 正式交付 | 待上述项完成后确认是否发布 `beta-v1.0`，再核对第五篇博客、实际调查汇总、合集、演示及答辩资料 |
+| 第五阶段任务与补充 PR | [Issue #17](https://github.com/hoangthithang880-dotcom/studyseat-prototype/issues/17) 已补建。补充 PR 链接见 [GitHub 交接](GITHUB-HANDOFF.md)；团队审查后再决定合并 |
+| 合并后的候选 | 记录 main 的实际合并 SHA，核对本轮源码指纹并复验必要路径；不能用分支技术 SHA 冒充已合并版本 |
+| BETA-R01、BETA-R02 | 当前规则已有技术测试；需求/管理负责人确认人、日期与正式 SRS 修订待补。[候选口径](../../../alpha/docs/SRS-BETA-DECISIONS.md) |
+| Safari、Windows Edge、实体手机 | 分别用真实服务和实际设备检查，记录 SHA、版本、访问方式、预期、实际及证据。[Safari 清单](SAFARI.md) · [设备说明](PILOT.md) |
+| 真人试用及第四阶段原始证据 | 匿名逐任务记录待收集；第四阶段原脚本、完整 21 张截图和日志未定位，需团队补原件或可读链接。[记录表](PILOT.csv) |
+| 非作者验收 | 未参与本轮编码的同学在干净环境完成同一候选的双角色、规则边界和恢复流程，填写身份、日期、SHA、环境及结论；AI 技术验证不代签 |
+| 托管与发布 | 本轮仅验证本地服务；如提供共享 staging，再实测 WSGI、HTTPS、登录限流和隔离配置。必要验收通过后由团队决定标签与发布 |
+| 课程交付 | 完成第五篇博客、实际调查汇总、Beta 总结、合集、演示和答辩资料；会议照片和个人工时由团队如实提供 |
 
-候选复验使用 [Flask 启动说明](../../../alpha/README.md) 和 [恢复说明](../../../alpha/docs/BETA-RECOVERY.md)。从干净环境验证双角色、签到和关闭边界、重启后会话与暂离期限、备份恢复。只有合并后的同一候选通过必要验证并获非作者签署，才填写正式结论和更新任务验收状态。
+使用 [Flask 启动说明](../../../alpha/README.md) 与 [恢复说明](../../../alpha/docs/BETA-RECOVERY.md) 续验。未通过或未执行的项目保持开放，修复后在对应新候选复测。
