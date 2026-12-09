@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "<checkout>/alpha/scripts/process_smoke.py", line 216, in <module>
+    main()
+    ~~~~^^
+  File "<checkout>/alpha/scripts/process_smoke.py", line 38, in main
+    sock.bind(("127.0.0.1", 0))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted

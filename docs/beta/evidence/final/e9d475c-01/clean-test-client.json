@@ -1,0 +1,19 @@
+{
+  "revision": "21e271b7502a1c441f5cbda39fe950e0f053ac2d",
+  "transport": "Flask test client in process; no actual HTTP listener or browser",
+  "sqlite": "3.50.4",
+  "health": {
+    "schema_version": 5,
+    "server_time": "2026-12-09T01:13:04.535636Z",
+    "status": "ok"
+  },
+  "checks": [
+    "Home and health responded through Flask test client",
+    "Two independent student sessions and one administrator session logged in",
+    "Both students found A01; the competing creation returned RESERVATION_CONFLICT",
+    "Other student cannot read or cancel the first reservation",
+    "Cancellation replay preserved one cancellation and released A01 for rebooking",
+    "Administrator found the original cancelled record and one audit for each write",
+    "Independent Flask application instance preserved the session and cancelled record"
+  ]
+}

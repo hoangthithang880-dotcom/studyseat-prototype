@@ -10,6 +10,15 @@ The output directory must not exist. The script constructs a schema v1 fixture, 
 
 The source and restored databases contain public demo accounts and synthetic data. Keep them local. Publish recovery.json and the command logs, not database files or session keys.
 
+The current report records the checked-out revision, working-tree status, source SHA-256 values and the fixture database digest before backup and after replay. Git fields are empty when the source is exported outside its Git checkout. Any nonzero migration or worker exit fails the rehearsal and leaves its command log in the output directory.
+
+From `alpha/`, use the application's Python environment to create a backup while both HTTP and worker are stopped. To prepare a separate restore, use the same command with the backup as input and a new path as output:
+
+```sh
+python scripts/backup_db.py /absolute/path/source.sqlite3 /absolute/path/backup.sqlite3
+python scripts/backup_db.py /absolute/path/backup.sqlite3 /absolute/path/restored.sqlite3
+```
+
 ## Operator handoff
 
 1. Stop both HTTP and timeout-worker processes before a real upgrade or rollback. Record the application revision and SQLite schema version.

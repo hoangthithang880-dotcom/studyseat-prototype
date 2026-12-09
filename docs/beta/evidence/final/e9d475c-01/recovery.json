@@ -1,0 +1,59 @@
+{
+  "result": "passed",
+  "revision": "e9d475cc4c7bc95560de46e34046466981bb1c4e",
+  "dirty": false,
+  "source_sha256": {
+    "alpha/scripts/verify_beta_recovery.py": "aa2a4da6544f57c6a6076d5af0a2e7b3c09879d7a064d951d2f87abf7a388a75",
+    "alpha/scripts/backup_db.py": "6e9b044e29cce1b27f079d30f06d5ee547c7300ba5ed5e01e6c3f05ef9b7a07a",
+    "alpha/studyseat/__init__.py": "c8e320923e0d52aaa823bd17e8843d26f6220a0d9c8d529df41628ddd8a048b3",
+    "alpha/studyseat/api.py": "450f96c9d88a30a238ffa3ca940395cfa45474c02ceb48efc3e774607b252ec2",
+    "alpha/studyseat/auth.py": "3c68ab6502b0520925e9e28badee55e06da03668accb9fa68d5c498448c074e5",
+    "alpha/studyseat/db.py": "cfa0cd99f1cf5dc537994d7a98a86f4400c0e8102c5f74ab9ac424f0bf4cfcac",
+    "alpha/studyseat/lifecycle.py": "39a7f0440c47ce6daf19837912bf60067b7678592807c7324021bb01d1b6aa40",
+    "alpha/studyseat/management.py": "08a80c4c0bfc7dceb50f56fd777fd2c928a0e8b437e83af324d0496c423c65e8",
+    "alpha/studyseat/migrations/002_phase3.sql": "2e17b7c64c1cf9fcc9f236f237704c6dd844a9690db30aa05e8bc06d0aad1c42",
+    "alpha/studyseat/migrations/003_state_version.sql": "f53e03192829580476d0c42dc01bfdafcae9fbe429eea203487f73b14cbb10ad",
+    "alpha/studyseat/migrations/004_weekly_hours.sql": "333ce451b2616f94b482a5298890a7a69bd0b1a44526f8bdd360e1e24e89cb8d",
+    "alpha/studyseat/migrations/005_timed_closures.sql": "a0d76d62d69c76a6bc0281973bb7b2c58e5fbc4eaa02545723138be5c9a18da4",
+    "alpha/studyseat/operations.py": "d77aa9cf0d2fc0effdcf73fb17c9d5e8024df5aec7c1da5e9bdcd5c25efa868b",
+    "alpha/studyseat/policy.py": "6d94be56a0ebd4383c862d8f3462ccf199394dd63364e8107be1256209df7d77",
+    "alpha/studyseat/reservations.py": "b31accadcb6fb2a350560bd9d687136df881ad37442fa34d1b9d2d53fd0c44dc",
+    "alpha/studyseat/schema.sql": "81843a175b46652a22bb728412c8fa571672c9f2b4b96d077780ccd4d0d35ba6",
+    "alpha/studyseat/seed.py": "ad48f326f6c107ca6a06211637fbe170ee1d78f35afd13e91c032930eb78b1b2"
+  },
+  "source_digest_before_backup": "a4f5c32014153a6fc3e19f09de2bbed17cb51d904b10eb9dae0fbf9b7b7de20b",
+  "source_digest_after_replay": "a4f5c32014153a6fc3e19f09de2bbed17cb51d904b10eb9dae0fbf9b7b7de20b",
+  "python": "3.13.15 (v3.13.15:4061bc4c35f, Aug  5 2026, 09:08:51) [Clang 21.0.0 (clang-2100.1.1.101)]",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "sqlite": "3.50.4",
+  "executed_at": "2026-12-09T01:14:52.775142Z",
+  "schema_before": 1,
+  "schema_after": 5,
+  "state": "EXPIRED",
+  "audit_counts": {
+    "CHECKIN_EXPIRED": 1,
+    "RESERVATION_CREATED": 1
+  },
+  "integrity_check": "ok",
+  "source_unchanged": true,
+  "runs": [
+    {
+      "step": "upgrade",
+      "exit_code": 0
+    },
+    {
+      "step": "upgrade-replay",
+      "exit_code": 0
+    },
+    {
+      "step": "worker-first",
+      "exit_code": 0
+    },
+    {
+      "step": "worker-restart",
+      "exit_code": 0
+    }
+  ],
+  "http_service_started": false,
+  "non_author_acceptance": "pending"
+}
