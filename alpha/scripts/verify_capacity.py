@@ -55,7 +55,7 @@ def evaluate(reports, counts, integrity):
 
 
 def rehearse(output):
-    from waitress import create_server
+    from waitress import create_server, wasyncore
 
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -101,7 +101,14 @@ def rehearse(output):
                     )
                 ]
             server = create_server(app, host="127.0.0.1", port=0, threads=16, backlog=128)
-            thread = threading.Thread(target=server.run, daemon=True)
+            stop = threading.Event()
+
+            def serve():
+                # Stop the polling loop before closing its sockets from this thread.
+                while not stop.is_set():
+                    wasyncore.loop(timeout=0.1, count=1, map=server._map)
+
+            thread = threading.Thread(target=serve, daemon=True)
             thread.start()
             try:
                 origin = f"http://127.0.0.1:{server.effective_port}"
@@ -191,7 +198,7 @@ def rehearse(output):
                     "RESERVATION_CANCELLED": 100,
                 }:
                     failures.append("Unexpected persisted audit counts")
-                if report["reports"][-1]["error_codes"] != {"SEAT_CONFLICT": 99}:
+                if report["reports"][-1]["error_codes"] != {"RESERVATION_CONFLICT": 99}:
                     failures.append("Competition must reject exactly 99 seat conflicts")
                 report.update(
                     result="failed" if failures else "passed",
@@ -201,8 +208,12 @@ def rehearse(output):
                     integrity_check=integrity,
                 )
             finally:
-                server.close()
+                stop.set()
                 thread.join(timeout=5)
+                if thread.is_alive():
+                    raise RuntimeError("Capacity server did not stop")
+                server.task_dispatcher.shutdown()
+                wasyncore.close_all(map=server._map)
     except Exception as error:
         report.update(result="failed", failure=f"{type(error).__name__}: {error}")
         raise
