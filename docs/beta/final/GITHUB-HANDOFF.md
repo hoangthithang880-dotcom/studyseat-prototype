@@ -6,7 +6,7 @@
 
 [第五阶段 Issue #17](https://github.com/hoangthithang880-dotcom/studyseat-prototype/issues/17) 已创建。这是已有本地工作的补记，未将创建时间冒充开工时间。关联 #10、#13、#14、#16 保留各自验收状态。
 
-补充 PR：待本轮分支推送后登记实际链接。目标 `main`，来源 `codex/beta-final-review`。只请求团队审查，不自动合并或关闭正式验收待办。
+补充草稿 PR：[PR #18](https://github.com/hoangthithang880-dotcom/studyseat-prototype/pull/18) 已创建。目标 `main`，来源 `codex/beta-final-review`。只请求团队审查，不自动合并或关闭正式验收待办。
 
 ## 交付范围
 

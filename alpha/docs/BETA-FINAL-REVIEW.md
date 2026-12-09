@@ -12,7 +12,7 @@
 | PR #15 | 已合入 `codex/beta-phase2`，合并提交 `f6b81eca8bd7f2cd42374bcee2a91a713ae84f19` |
 | 第三阶段提交 | `5d10b82860d2f5c5548e0983d750b2e40c9cdff4`，其父提交已在留存主线中 |
 | 补审查分支 | `codex/beta-final-review` 从留存主线新建，`68e9275` 带来源说明纳入 19 个文件 |
-| GitHub 跟踪 | [第五阶段 Issue #17](https://github.com/hoangthithang880-dotcom/studyseat-prototype/issues/17) 已创建；补充 PR 提交后补链接。#10、#13、#14、#16 仍开放 |
+| GitHub 跟踪 | [第五阶段 Issue #17](https://github.com/hoangthithang880-dotcom/studyseat-prototype/issues/17) 已创建；[补充草稿 PR #18](https://github.com/hoangthithang880-dotcom/studyseat-prototype/pull/18) 已创建。#10、#13、#14、#16 仍开放 |
 
 独立整合目录为 `studyseat-beta-final`。整合前后核对了 19 项增量及其文件内容，第三阶段增量新增恢复脚本、两个测试用例、交接和历史证据。原第一、二阶段的主线文件均保留。来源为 [PR #12](https://github.com/hoangthithang880-dotcom/studyseat-prototype/pull/12) 与 [PR #15](https://github.com/hoangthithang880-dotcom/studyseat-prototype/pull/15)。
 
