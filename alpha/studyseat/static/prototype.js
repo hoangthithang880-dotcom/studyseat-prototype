@@ -135,7 +135,11 @@ async function api(path, body, isCurrent = () => true) {
 
 async function write(path, body) {
   const key = JSON.stringify([path, body]);
-  if (!pending.has(key)) pending.set(key, crypto.randomUUID());
+  if (!pending.has(key)) {
+    // Local-network HTTP can generate random bytes even without a secure context.
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    pending.set(key, Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join(''));
+  }
   try {
     const result = await api(path, { ...body, idempotency_key: pending.get(key) });
     pending.delete(key);
@@ -148,10 +152,12 @@ async function write(path, body) {
 
 function errorText(error) {
   if (error instanceof Stale) return '';
+  if (error.code === 'RESERVATION_CONFLICT') {
+    return '座位或本人在此时段已有预约。请重新查询座位，或到“预约”查看本人记录，也可更换时段。';
+  }
   const next = error.obsoleteAction ? '请点击“查看最新预约”，再按当前状态选择可用操作。' : {
     NETWORK_UNCERTAIN: '操作结果尚未确认。请保留当前内容，恢复连接后使用原按钮重试，或到“预约”刷新核对结果。',
     DATABASE_BUSY: '请稍后使用原按钮重试，无需重复填写。',
-    RESERVATION_CONFLICT: '请重新查询座位；若本人在此时段已有预约，请到“预约”查看，或更换时段。',
     RESOURCE_UNAVAILABLE: '请重新查询座位，或更换房间与时段。',
     TIME_INVALID: '请调整日期和时段，再查询可预约座位。',
     STATE_NOT_ALLOWED: '请关闭提示后点击“刷新预约”，核对当前状态，再选择可用操作。',
@@ -858,6 +864,8 @@ function paintBookings() {
     const row = list.find(record => record.id === id);
     const action = button.dataset.bookingAction;
     const title = button.textContent;
+    const route = routeVersion;
+    const identity = identityVersion;
     showSheet({
       title, cancel: '返回', confirm: `确认${title}`,
       content: `<p>${html(row.room_name)} · ${html(row.seat_label)} 座</p>
@@ -868,12 +876,18 @@ function paintBookings() {
           if (action === 'cancel') await api(`/reservations/${urlId(id)}/cancel`, {});
           else await write(`/reservations/${urlId(id)}/${action}`,
             ['leave', 'return'].includes(action) ? { expected_version: row.state_version } : {});
+          if (route !== routeVersion) {
+            if (identity === identityVersion && (page === 'bookings' || page === 'profile')) void loadRecords();
+            return;
+          }
           closeSheet();
           message(`${title}已完成。`);
           await loadRecords();
         } catch (error) {
+          if (route !== routeVersion) return;
           if (error.status === 409) {
             await loadRecords();
+            if (route !== routeVersion) return;
             const latest = records?.find(record => record.id === id);
             error.obsoleteAction = error.code === 'STALE_RESERVATION'
               || Boolean(latest && !actions[latest.status]?.some(([key]) => key === action));

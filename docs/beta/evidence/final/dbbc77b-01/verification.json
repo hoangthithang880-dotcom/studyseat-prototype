@@ -1,0 +1,136 @@
+{
+  "revision": "dbbc77b54ccbd8df1598da4b39866a08490aef4f",
+  "dirty_at_start": false,
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "executed_at": "2026-12-09T04:19:04.607767+00:00",
+  "result": "passed",
+  "checks": [
+    {
+      "name": "pytest",
+      "exit_code": 0,
+      "started_at": "2026-12-09T04:17:25.705800+00:00",
+      "command": [
+        "<PROJECT>/alpha/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "--junitxml=<RUN>/pytest.xml"
+      ],
+      "cwd": "<PROJECT>/alpha"
+    },
+    {
+      "name": "node",
+      "exit_code": 0,
+      "started_at": "2026-12-09T04:17:25.706222+00:00",
+      "command": [
+        "<NODE>",
+        "--test",
+        "<PROJECT>/tests/admin-model.test.cjs",
+        "<PROJECT>/tests/branding.test.cjs",
+        "<PROJECT>/tests/domain.test.cjs",
+        "<PROJECT>/tests/live-reservation-ui.test.cjs",
+        "<PROJECT>/tests/prototype.test.cjs",
+        "<PROJECT>/tests/resources.test.cjs",
+        "<PROJECT>/tests/submission.test.cjs",
+        "<PROJECT>/tests/ui-preservation.test.cjs",
+        "<PROJECT>/tests/unified-session.test.cjs"
+      ],
+      "cwd": "<PROJECT>"
+    },
+    {
+      "name": "http-restart",
+      "exit_code": 0,
+      "started_at": "2026-12-09T04:17:25.706332+00:00",
+      "command": [
+        "<PROJECT>/alpha/.venv/bin/python",
+        "scripts/process_smoke.py"
+      ],
+      "cwd": "<PROJECT>/alpha"
+    },
+    {
+      "name": "phase3-process",
+      "exit_code": 0,
+      "started_at": "2026-12-09T04:17:25.709728+00:00",
+      "command": [
+        "<PROJECT>/alpha/.venv/bin/python",
+        "scripts/phase3_process_smoke.py"
+      ],
+      "cwd": "<PROJECT>/alpha"
+    },
+    {
+      "name": "recovery",
+      "exit_code": 0,
+      "started_at": "2026-12-09T04:17:28.507845+00:00",
+      "command": [
+        "<PROJECT>/alpha/.venv/bin/python",
+        "scripts/verify_beta_recovery.py",
+        "--output",
+        "<RUN>/recovery"
+      ],
+      "cwd": "<PROJECT>/alpha"
+    },
+    {
+      "name": "recovery-optimized",
+      "exit_code": 0,
+      "started_at": "2026-12-09T04:17:29.111673+00:00",
+      "command": [
+        "<PROJECT>/alpha/.venv/bin/python",
+        "-O",
+        "scripts/verify_beta_recovery.py",
+        "--output",
+        "<RUN>/recovery-optimized"
+      ],
+      "cwd": "<PROJECT>/alpha"
+    },
+    {
+      "name": "ruff",
+      "exit_code": 0,
+      "started_at": "2026-12-09T04:17:29.607183+00:00",
+      "command": [
+        "<PROJECT>/alpha/.venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "cwd": "<PROJECT>/alpha"
+    },
+    {
+      "name": "format",
+      "exit_code": 0,
+      "started_at": "2026-12-09T04:17:29.730024+00:00",
+      "command": [
+        "<PROJECT>/alpha/.venv/bin/python",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "cwd": "<PROJECT>/alpha"
+    },
+    {
+      "name": "js-syntax",
+      "exit_code": 0,
+      "started_at": "2026-12-09T04:17:29.801498+00:00",
+      "command": [
+        "<NODE>",
+        "--check",
+        "alpha/studyseat/static/prototype.js"
+      ],
+      "cwd": "<PROJECT>"
+    }
+  ],
+  "safari": {
+    "result": "blocked",
+    "version": "27.2 (22625.2.8.11.9)",
+    "method": "system safaridriver probe; no browser session created",
+    "driver_exit_code": 1,
+    "enable_output": "Password:",
+    "user_choice": "deferred; finish remaining work"
+  },
+  "formal_acceptance": "pending",
+  "scope": "Automated technical checks only; Safari blocked and formal acceptance pending",
+  "path_display": "Local project, Node runtime and run-output prefixes normalized in published text; results unchanged"
+}

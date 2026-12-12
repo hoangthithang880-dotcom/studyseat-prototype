@@ -1,8 +1,6 @@
-# StudySeat Alpha 使用与管理阶段
+# StudySeat 成品启动与验证
 
-Beta 第二节点的操作引导、规则候选、验证命令与未完成验收项见 [Beta 规则与引导](docs/BETA-DAY2.md)。正式业务入口仍为下文 Flask 同源首页。
-
-当前已完成阶段一服务基础、阶段二预约与并发控制，并在已合并 PR #3 的主线基础上开发 11 月 25—26 日第三阶段。真实业务由 Flask 同源首页与 API 提供，SQLite 持久化；保留原型蓝白视觉和独立静态原型，不将原型模拟流程计作真实业务。
+正式业务入口为 Flask 首页，运行数据保存在 SQLite。Beta 阶段二补充了[规则与引导](docs/BETA-DAY2.md)，阶段三提供[恢复演练](docs/BETA-RECOVERY.md)。补充 PR 分支的技术验证和团队待办见 [最终验收记录](../docs/beta/final/ACCEPTANCE.md)。
 
 首页提供学生预约和管理员工作区，按原型组织导航，以真实 API 读取和更新共享数据。学生可查座、预约、取消、签到、暂离、返回和结束。管理员可设置每周开放安排，预览并确认关闭区间，重新开放并查看审计。已提交记录由服务持久化。原型对照、复验和准备工作见 [原型接入记录](docs/PROTOTYPE-UI.md)。
 
@@ -46,6 +44,10 @@ export STUDYSEAT_SECRET_KEY='replace-with-a-stable-random-secret-of-32-or-more-c
 
 默认数据库为 `alpha/instance/studyseat.sqlite3`。可用 `STUDYSEAT_DATABASE` 指定绝对路径；修改路径前需重新初始化对应文件。`.env.example` 列出环境配置，应用不自动读取 `.env`。HTTPS 环境设 `STUDYSEAT_HTTPS=1`，本地 HTTP 保持为 0。无密钥或密钥少于 32 个字符时服务拒绝启动。
 
+试用时先在新终端把 `STUDYSEAT_DATABASE` 指向专用演示库的绝对路径，再运行 `init-db --demo`。另一终端使用相同数据库和密钥运行 `python -m flask --app studyseat expire-reservations --watch --interval 30`。两处均使用已安装依赖的虚拟环境。
+
+手机实测时，使用与手机同一可信局域网的电脑。把启动命令的 `--host 127.0.0.1` 替换为该电脑的局域网 IP，手机访问 `http://该电脑的局域网IP:5000/`。使用独立演示库和公开测试账号，实测结束后停止服务。
+
 ## 公开测试账号
 
 | 身份 | 账号 | 密码 |
@@ -79,6 +81,8 @@ export STUDYSEAT_SECRET_KEY='replace-with-a-stable-random-secret-of-32-or-more-c
 ```
 
 `process_smoke.py` 使用临时数据库、随机端口和两个真实子进程；验证预约、文本和会话跨进程恢复、重登恢复、创建重放、重复取消、B 预约释放时段与唯一审计。
+
+从仓库根目录用项目虚拟环境执行 `python alpha/scripts/verify_beta_day2.py --evidence-dir <全新的证据目录>`，复跑 Beta 浏览器及完整技术回归。恢复演练另在 `alpha/` 运行 `python scripts/verify_beta_recovery.py --output <全新的恢复目录>`。保存恢复报告和日志，生成的三个演示数据库留在本机。
 
 浏览器用例使用仓库根目录的 Playwright 开发依赖和本机 Edge。在根目录安装依赖后，以 `STUDYSEAT_DIAGNOSTICS_UI=1` 启动一个使用**独立空数据库**的测试服务（5057 端口），执行 `node alpha/tests/browser.cjs`。旧验证工作台位于 `/diagnostics`，默认关闭。新版首页回归使用 `node alpha/tests/prototype-integration-browser.cjs`。可用 `STUDYSEAT_TEST_URL` 更改地址。浏览器测试会写入公开测试账号的验证记录，仅用于测试数据库。截图及结果位于 [evidence/](evidence/)。
 
@@ -137,3 +141,9 @@ Node 与 Playwright 依赖及浏览器选择沿用阶段二。macOS 可设 `STUD
 ## 第四阶段集成与合并前验证
 
 第四阶段基于已合并 PR #6 后的 main 328a3b3，保留本文件中全部 v3 升级和后台超时说明。执行 `python scripts/verify_phase4.py` 可复跑后端、七套浏览器、升级与真实进程恢复及 HTTP 实测，结果另存 evidence/phase4-integration。见 [阶段记录](docs/PHASE4.md)、[合并前审查](docs/PHASE4-MERGE-REVIEW.md) 和 [交付说明](docs/DELIVERY.md)。任务为 Issue #7，合并请求为 PR #8。历史 phase4 证据和 Word 博客是初次候选快照，不代表本次 main 集成结果。
+
+## 百会话专项实测
+
+在独立测试环境安装 `pip install -r requirements-capacity.txt`，然后从 alpha 运行 `python scripts/verify_capacity.py --output <全新目录>`。脚本自行启动仅监听 127.0.0.1 的 Waitress 实例，构建独立临时库和 100 个测试账号，完成查座、本人列表、分座预约、取消和同座竞争；不会对日常数据库或已运行的演示服务施压。P95 超过 2 秒、非预期响应或重复预约均失败。登录不计时，本机短时结果不能代替托管环境持续测试。输出目录不得已存在。
+
+[本轮性能证据](../docs/beta/evidence/final/capacity-6991462-01/README.md) 和 [同学验收表](../docs/beta/final/TEAM-ACCEPTANCE.md) 分别记录技术实测与后续真人验收。2026-12-09 用户明确暂不部署。

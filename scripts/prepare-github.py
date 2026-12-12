@@ -11,10 +11,15 @@ DIRECTORIES = ['deploy', 'prototype']
 SCRIPTS = ['preview.py', 'build-prototype.py', 'version-assets.cjs', 'prepare-github.py']
 DOCUMENTS = ['墨刀原型搭建与维护说明.md', '原型设计说明.md', '演示与提交说明.md', 'GitHub资料说明.md', '墨刀同步记录.md', 'prototype-release.json', 'prototype-browser-results.json', 'prototype-unit-results.txt']
 SCREENSHOTS = ['local-final-login.png', 'local-room.png', 'local-booking.png', 'local-admin-rules.png', 'local-admin-closure.png', 'local-admin-logs.png', 'local-attendance.png', 'local-profile.png', 'modao-entry.png', 'modao-room.png']
-ALPHA_ROOT_FILES = ['README.md', '.env.example', 'requirements.txt', 'requirements-dev.txt', 'pyproject.toml', 'start.ps1']
-ALPHA_DOCUMENT_FILES = ['docs/StudySeat-Alpha-Phase4-Blog.docx']
+ALPHA_ROOT_FILES = ['README.md', '.env.example', 'requirements.txt', 'requirements-dev.txt', 'requirements-capacity.txt', 'pyproject.toml', 'start.ps1']
+ALPHA_DOCUMENT_FILES = [
+    'docs/StudySeat-Alpha-Phase4-Blog.docx',
+    'docs/beta-checkpoint3/StudySeat_Beta_Sprint_Blog_3.docx',
+]
 ALPHA_DIRECTORIES = ['studyseat', 'docs', 'tests', 'scripts', 'evidence']
 ALPHA_SUFFIXES = {'.py', '.sql', '.html', '.js', '.css', '.svg', '.md', '.cjs', '.json', '.xml', '.png', '.jpg', '.txt', '.csv'}
+BETA_DIRECTORIES = ['docs/beta/final', 'docs/beta/evidence/final', 'alpha/docs/beta-checkpoint3/evidence']
+BETA_SUFFIXES = {'.md', '.json', '.xml', '.png', '.jpg', '.txt', '.csv', '.log'}
 OMIT_PARTS = {'.git', 'node_modules', '__pycache__', '.DS_Store', 'test-results', 'playwright-report', '.venv', 'instance', '.pytest_cache', '.ruff_cache'}
 
 
@@ -33,6 +38,10 @@ def selected_files(source):
     for directory in ALPHA_DIRECTORIES:
         selected += [str(p.relative_to(source)) for p in sorted((source / 'alpha' / directory).rglob('*'))
                      if p.is_file() and p.suffix in ALPHA_SUFFIXES
+                     and not p.is_symlink() and not set(p.relative_to(source).parts) & OMIT_PARTS]
+    for directory in BETA_DIRECTORIES:
+        selected += [str(p.relative_to(source)) for p in sorted((source / directory).rglob('*'))
+                     if p.is_file() and p.suffix in BETA_SUFFIXES
                      and not p.is_symlink() and not set(p.relative_to(source).parts) & OMIT_PARTS]
     return sorted(set(selected))
 
@@ -57,7 +66,7 @@ def export(source, output):
         if not (source / name).is_file():
             raise ValueError('缺少必要文件：' + name)
     output.mkdir(parents=True, exist_ok=True)
-    manifest = {'project': 'Study Seat', 'scope': 'prototype assignment and linked Alpha deliverables (no runtime data)', 'source': git_state(source), 'prototypeRelease': json.loads((source / 'docs/prototype-release.json').read_text())['release'], 'files': []}
+    manifest = {'project': 'Study Seat', 'scope': 'prototype assignment and linked Alpha and Beta deliverables (no runtime data)', 'source': git_state(source), 'prototypeRelease': json.loads((source / 'docs/prototype-release.json').read_text())['release'], 'files': []}
     for name in files:
         destination = output / name
         destination.parent.mkdir(parents=True, exist_ok=True)

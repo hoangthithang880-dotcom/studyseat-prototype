@@ -1,0 +1,54 @@
+{
+  "schema_version": 5,
+  "schema_versions": [
+    {
+      "version": 1,
+      "applied_at": "2026-12-09T04:17:29.644805Z"
+    },
+    {
+      "version": 2,
+      "applied_at": "2026-12-09T04:17:30.302269Z"
+    },
+    {
+      "version": 3,
+      "applied_at": "2026-12-09T04:17:30.302647Z"
+    },
+    {
+      "version": 4,
+      "applied_at": "2026-12-09T04:17:30.302962Z"
+    },
+    {
+      "version": 5,
+      "applied_at": "2026-12-09T04:17:30.303402Z"
+    }
+  ],
+  "reservation": {
+    "id": "recovery-fixture",
+    "student_id": "student01",
+    "seat_id": "activity-24:A01",
+    "start_at": "2026-12-09T03:57:29.644805Z",
+    "end_at": "2026-12-09T05:17:29.644805Z",
+    "status": "PENDING_CHECKIN",
+    "rule_version_id": 1,
+    "rule_snapshot_json": "{\"max_duration_minutes\": 240, \"max_advance_days\": 7, \"check_in_early_minutes\": 10, \"check_in_late_minutes\": 15, \"leave_limit_minutes\": 30}",
+    "idempotency_key": "recovery",
+    "created_at": "2026-12-09T04:17:29.644805Z",
+    "checked_in_at": null,
+    "leave_started_at": null,
+    "leave_deadline": null,
+    "ended_at": null,
+    "state_version": 0
+  },
+  "audits": [
+    {
+      "id": 1,
+      "actor_id": "student01",
+      "reservation_id": "recovery-fixture",
+      "action": "RESERVATION_CREATED",
+      "target_id": "recovery-fixture",
+      "occurred_at": "2026-12-09T04:17:29.644805Z",
+      "details_json": "{}"
+    }
+  ],
+  "integrity_check": "ok"
+}

@@ -1,0 +1,21 @@
+...................................................FF................... [ 33%]
+........................................................................ [ 67%]
+.....................................................................    [100%]
+=================================== FAILURES ===================================
+__ test_load_report_uses_requested_directory_without_touching_history[False] ___
+tests/test_performance_evidence.py:41: in test_load_report_uses_requested_directory_without_touching_history
+    completed = subprocess.run(
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['<checkout>/alpha/.venv/bin/python', '<pytest-temp>/pytest-50/test_load_report_uses_requeste0/isolated/alpha/scripts/phase4_load.py']' returned non-zero exit status 1.
+___ test_load_report_uses_requested_directory_without_touching_history[True] ___
+tests/test_performance_evidence.py:41: in test_load_report_uses_requested_directory_without_touching_history
+    completed = subprocess.run(
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['<checkout>/alpha/.venv/bin/python', '<pytest-temp>/pytest-50/test_load_report_uses_requeste1/isolated/alpha/scripts/phase4_load.py']' returned non-zero exit status 1.
+- generated xml file: /private<run>/technical/regression/pytest.xml -
+=========================== short test summary info ============================
+FAILED tests/test_performance_evidence.py::test_load_report_uses_requested_directory_without_touching_history[False]
+FAILED tests/test_performance_evidence.py::test_load_report_uses_requested_directory_without_touching_history[True]
+2 failed, 211 passed in 84.25s (0:01:24)

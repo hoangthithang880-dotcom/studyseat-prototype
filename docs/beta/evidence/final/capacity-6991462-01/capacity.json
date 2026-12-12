@@ -1,0 +1,99 @@
+{
+  "result": "passed",
+  "revision": "699146239e21622b67e49833d49b58d3f7ffc453",
+  "dirty": false,
+  "script_sha256": "7d236d88f039d863d25ee3412c6716f051a821d3a86434db6d65a551e1c9569b",
+  "executed_at": "2026-12-09T16:24:38.456152+08:00",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.15 (v3.13.15:4061bc4c35f, Aug  5 2026, 09:08:51) [Clang 21.0.0 (clang-2100.1.1.101)]",
+  "sqlite": "3.50.4",
+  "users": 100,
+  "transport": "Real loopback HTTP; Waitress 3.0.2, 16 threads; isolated SQLite WAL",
+  "limits": "Local short-run measurement, login excluded; not Internet or sustained hosting capacity",
+  "reports": [
+    {
+      "name": "seat-query",
+      "workers": 100,
+      "requests": 1000,
+      "seconds": 12.336,
+      "requests_per_second": 81.07,
+      "p50_ms": 1221.41,
+      "p95_ms": 1625.33,
+      "max_ms": 1962.32,
+      "http_status": {
+        "200": 1000
+      },
+      "error_codes": {}
+    },
+    {
+      "name": "own-list",
+      "workers": 100,
+      "requests": 1000,
+      "seconds": 3.158,
+      "requests_per_second": 316.66,
+      "p50_ms": 274.71,
+      "p95_ms": 639.66,
+      "max_ms": 3064.95,
+      "http_status": {
+        "200": 1000
+      },
+      "error_codes": {}
+    },
+    {
+      "name": "create",
+      "workers": 100,
+      "requests": 100,
+      "seconds": 0.288,
+      "requests_per_second": 347.8,
+      "p50_ms": 86.58,
+      "p95_ms": 166.46,
+      "max_ms": 278.13,
+      "http_status": {
+        "201": 100
+      },
+      "error_codes": {}
+    },
+    {
+      "name": "cancel",
+      "workers": 100,
+      "requests": 100,
+      "seconds": 0.395,
+      "requests_per_second": 253.43,
+      "p50_ms": 98.58,
+      "p95_ms": 169.73,
+      "max_ms": 386.44,
+      "http_status": {
+        "200": 100
+      },
+      "error_codes": {}
+    },
+    {
+      "name": "same-seat-competition",
+      "workers": 100,
+      "requests": 100,
+      "seconds": 0.16,
+      "requests_per_second": 625.43,
+      "p50_ms": 68.76,
+      "p95_ms": 115.85,
+      "max_ms": 146.44,
+      "http_status": {
+        "409": 99,
+        "201": 1
+      },
+      "error_codes": {
+        "RESERVATION_CONFLICT": 99
+      }
+    }
+  ],
+  "failures": [],
+  "states": {
+    "CANCELLED": 100,
+    "PENDING_CHECKIN": 1
+  },
+  "audit_counts": {
+    "LOGIN": 100,
+    "RESERVATION_CANCELLED": 100,
+    "RESERVATION_CREATED": 101
+  },
+  "integrity_check": "ok"
+}
